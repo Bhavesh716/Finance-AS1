@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finova financial dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF2EC; --sheet:#FFFFFF; --ink:#1E2B25; --muted:#58665E;
+  --green:#2E5E4E; --green-2:#5E8C79; --green-soft:#DDE9E2;
+  --blue:#34567E; --rule:#CFDCEA; --line:#D3DBD5; --mark:#FBE98A;
+  --red:#A8352A; --red-soft:#F6E1DD; --amber:#8A6414; --amber-soft:#F7EDD2;
+  --serif:'Literata', Georgia, serif;
+  --sans:'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans);font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+
+.masthead{padding:28px 0 18px}
+.masthead h1{font:700 34px/1.1 var(--serif);margin:0;color:var(--green)}
+.masthead p{margin:6px 0 0;color:var(--muted)}
+
+.tabs{display:flex;gap:4px;padding-left:12px;overflow-x:auto}
+.tab{appearance:none;border:1px solid var(--line);border-bottom:none;background:#E3E9E2;padding:10px 18px 9px;border-radius:7px 7px 0 0;cursor:pointer;white-space:nowrap;color:var(--muted);font-weight:600;position:relative;top:1px}
+.tab:hover{background:#EAF0E9;color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--sheet);color:var(--green);z-index:2}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:0 8px 8px 8px;padding:28px 32px 36px;margin-bottom:40px}
+
+.panel-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap;border-bottom:2px solid var(--green);padding-bottom:14px;margin-bottom:22px}
+.panel-head h2{font:600 26px/1.2 var(--serif);margin:0 0 6px}
+.lede{margin:0;color:var(--muted);max-width:68ch}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:36px;align-items:start}
+.results{position:sticky;top:14px}
+h3{font:600 17px/1.3 var(--serif);margin:0 0 10px}
+h4{font-size:14px;margin:18px 0 8px;font-weight:600}
+.block{margin-bottom:24px}
+.hint{font-size:13px;color:var(--muted);margin:4px 0 0}
+
+.btn{appearance:none;border:1px solid var(--green);background:var(--sheet);color:var(--green);padding:7px 14px;border-radius:4px;cursor:pointer;font-weight:600;font-size:14px}
+.btn:hover{background:var(--green-soft)}
+.btn.quiet{border-color:var(--line);color:var(--muted);font-weight:500}
+.btn.quiet:hover{color:var(--red);border-color:var(--red);background:var(--red-soft)}
+.btn.add{border-style:dashed;width:100%;padding:11px;margin-top:6px}
+.btn.small{font-size:13px;padding:4px 8px;margin-top:4px}
+
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px 16px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field .lbl{font-size:13px;font-weight:600}
+.field .lbl em{font-style:normal;font-weight:400;color:var(--muted)}
+input[type=text],select,textarea{border:1px solid #B9C5BD;background:#FBFCFB;border-radius:4px;padding:8px 10px;width:100%;min-width:0}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);background:#fff}
+input.num{text-align:right}
+textarea{resize:vertical;min-height:64px}
+.field.bad input,.field.bad select{border-color:var(--red);background:var(--red-soft)}
+.err{font-size:12.5px;color:var(--red)}
+.err:empty{display:none}
+
+.src{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:4px;padding:14px 16px 12px;margin:0 0 12px}
+.src.ok{border-left-color:var(--green-2)}
+.src.wrong{border-left-color:var(--red)}
+.src-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,.8fr) auto;gap:10px 12px;align-items:end}
+.verdict{font-size:13px;margin:10px 0 0;padding:6px 10px;border-radius:3px}
+.verdict.ok{background:var(--green-soft);color:#1F4A3C}
+.verdict.wrong{background:var(--red-soft);color:var(--red)}
+.verdict.todo{background:var(--amber-soft);color:var(--amber)}
+
+.result-card{border:1px solid var(--line);border-radius:6px;padding:20px 22px;background:#FCFDFC}
+.total{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:4px 0 6px}
+.total .label{font-weight:600}
+.figure{font:700 32px/1.1 var(--serif);border-bottom:4px double var(--ink);padding-bottom:2px}
+.mark{background:linear-gradient(transparent 52%,var(--mark) 52%);padding:0 3px}
+.neg{color:var(--red)} .pos{color:var(--green)}
+.issues{margin:14px 0 0;padding:10px 14px;border-radius:4px;background:var(--red-soft);color:var(--red);font-size:13.5px}
+.issues ul{margin:4px 0 0;padding-left:18px}
+.work{font-size:13.5px;color:var(--blue);margin:8px 0 0;overflow-wrap:anywhere}
+
+table.ledger{width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0 4px}
+.ledger th{text-align:left;font-weight:600;color:var(--muted);border-bottom:1px solid var(--ink);padding:6px 8px;font-size:12.5px}
+.ledger td{padding:6px 8px;border-bottom:1px solid var(--rule)}
+.ledger .n{text-align:right;white-space:nowrap}
+.ledger tr.sum td{border-top:1px solid var(--ink);border-bottom:3px double var(--ink);font-weight:700}
+.ledger td input{padding:6px 8px}
+.table-scroll{overflow-x:auto}
+
+.kv{display:grid;grid-template-columns:1fr auto;margin:10px 0}
+.kv>div{padding:7px 0;border-bottom:1px solid var(--rule)}
+.kv>div.v{text-align:right;font-weight:600;white-space:nowrap;padding-left:14px}
+.kv .why{grid-column:1/-1;font-size:12.5px;color:var(--muted);padding:0 0 7px;margin-top:-4px}
+
+.decision{border-radius:6px;padding:16px 18px;margin-bottom:16px;border:1px solid}
+.decision h3{margin:0 0 4px} .decision p{margin:0}
+.decision.accept{background:var(--green-soft);border-color:#B5CFC2}
+.decision.reject{background:var(--red-soft);border-color:#E4B9B2}
+.decision.hold{background:var(--amber-soft);border-color:#E7D39D}
+.rule-list{list-style:none;padding:0;margin:8px 0 0}
+.rule-list li{display:grid;grid-template-columns:22px 1fr;gap:6px;padding:5px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.tick{font-weight:700} .tick.y{color:var(--green)} .tick.n{color:var(--red)} .tick.m{color:var(--amber)}
+
+.cycle .track{position:relative;height:34px;margin:6px 0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),var(--rule) calc(10% - 1px) 10%)}
+.cycle .seg{position:absolute;top:4px;bottom:4px;border-radius:3px;font-size:12px;color:#fff;display:flex;align-items:center;padding:0 6px;white-space:nowrap;overflow:hidden;font-weight:600}
+.cycle .lab{font-size:12.5px;color:var(--muted);font-weight:600}
+.seg.inv{background:var(--green)} .seg.dr{background:var(--blue)} .seg.cr{background:#C2A14A;color:#3a2c05}
+.seg.gap{background:repeating-linear-gradient(45deg,var(--red) 0 6px,#B8473C 6px 12px)}
+.axis{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+
+.suggest{margin:0;padding:0;list-style:none}
+.suggest li{padding:10px 0;border-bottom:1px solid var(--rule)}
+.suggest b{display:block;margin-bottom:2px}
+.suggest p{margin:0;font-size:14px}
+
+details.formulas{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+details.formulas summary{cursor:pointer;font-weight:600;color:var(--green)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 28px;margin-top:12px}
+.fgrid div{padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.fgrid code{font:500 14px var(--serif);color:var(--blue);display:block;margin-top:2px}
+
+.alt-switch{display:flex;gap:0;margin-bottom:22px;border:1px solid var(--green);border-radius:5px;overflow:hidden;width:fit-content;max-width:100%}
+.alt-switch button{appearance:none;border:none;background:#fff;padding:9px 16px;cursor:pointer;color:var(--green);font-weight:600}
+.alt-switch button[aria-pressed="true"]{background:var(--green);color:#fff}
+.report h4{color:var(--green);border-bottom:1px solid var(--line);padding-bottom:4px;margin-top:22px}
+.report h4:first-of-type{margin-top:4px}
+.report p{margin:6px 0}
+.checks label{display:flex;gap:8px;padding:4px 0;font-size:14px;cursor:pointer}
+.checks input{margin-top:4px;flex:none}
+.empty{color:var(--muted);font-size:14px;border:1px dashed var(--line);border-radius:4px;padding:14px}
+.foot{color:var(--muted);font-size:12.5px;padding:0 0 30px}
+
+@media (max-width:920px){
+  .grid{grid-template-columns:1fr} .results{position:static}
+  .sheet{padding:20px 16px 28px}
+  .src-row{grid-template-columns:1fr 1fr} .src-row .stype{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:no-preference){ .tab,.btn{transition:background-color .15s,color .15s} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <h1>Finova</h1>
+    <p>Financial dashboard: cost of capital, capital budgeting and working capital.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+    <button class="tab" role="tab" data-tab="cost-of-capital" aria-controls="panel-cost-of-capital">1. Cost of capital</button>
+    <button class="tab" role="tab" data-tab="capital-budgeting" aria-controls="panel-capital-budgeting">2. Capital budgeting</button>
+    <button class="tab" role="tab" data-tab="working-capital" aria-controls="panel-working-capital">3. Working capital</button>
+    <button class="tab" role="tab" data-tab="report" aria-controls="panel-report">4. Business report</button>
+  </nav>
+
+  <main class="sheet">
+
+  <!-- ================= TAB 1 ================= -->
+  <section class="panel" id="panel-cost-of-capital" role="tabpanel">
+    <div class="panel-head">
+      <div>
+        <h2>Cost of capital</h2>
+        <p class="lede">Add each source of money the business has raised. Choose whether it is equity, preference or debt, then enter the amount and its cost in %. The dashboard calculates the WACC.</p>
+      </div>
+      <div class="tools">
+        <button class="btn" data-sample="coc">Load sample data</button>
+        <button class="btn quiet" data-clear="coc">Clear all</button>
+      </div>
+    </div>
+    <div class="grid">
+      <div>
+        <div id="sources"></div>
+        <button class="btn add" id="addSource">Add a source of capital</button>
+        <p class="hint">Amounts in rupees (commas are fine, like 10,00,000). Cost in percent (12 means 12%).</p>
+      </div>
+      <aside class="results" id="cocOut" aria-live="polite"></aside>
+    </div>
+    <details class="formulas">
+      <summary>Formulas used</summary>
+      <div class="fgrid">
+        <div>Weight of a source<code>Weight = amount of that source ÷ total amount</code></div>
+        <div>Weighted cost<code>Weighted cost = weight × cost %</code></div>
+        <div>Weighted average cost of capital<code>WACC = sum of all weighted costs</code></div>
+      </div>
+    </details>
+  </section>
+
+  <!-- ================= TAB 2 ================= -->
+  <section class="panel" id="panel-capital-budgeting" role="tabpanel" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>Capital budgeting</h2>
+        <p class="lede">Enter how much the project costs and how much cash it brings in each year. The dashboard calculates all six measures and says whether to accept the project.</p>
+      </div>
+      <div class="tools">
+        <button class="btn" data-sample="cb">Load sample data</button>
+        <button class="btn quiet" data-clear="cb">Clear all</button>
+      </div>
+    </div>
+    <div class="grid">
+      <div>
+        <div class="fields block">
+          <label class="field" style="grid-column:1/-1"><span class="lbl">Project name <em>optional</em></span>
+            <input type="text" id="cbName" placeholder="e.g. New machine"></label>
+          <label class="field"><span class="lbl">Initial investment <em>₹</em></span>
+            <input type="text" inputmode="decimal" class="num" id="cbInv" data-min="0.01" data-req="1"><span class="err"></span></label>
+          <label class="field"><span class="lbl">Number of years</span>
+            <input type="text" inputmode="numeric" class="num" id="cbYears" data-min="1" data-max="30" data-int="1" data-req="1" value="5"><span class="err"></span></label>
+          <label class="field"><span class="lbl">Discount rate <em>%</em></span>
+            <input type="text" inputmode="decimal" class="num" id="cbRate" data-min="0" data-max="100" data-req="1"><span class="err"></span>
+            <button class="btn quiet small" type="button" id="pullWacc">Use WACC from tab 1</button></label>
+          <label class="field"><span class="lbl">Scrap value <em>₹, 0 if none</em></span>
+            <input type="text" inputmode="decimal" class="num" id="cbScrap" data-min="0" placeholder="0"><span class="err"></span></label>
+        </div>
+        <h3>Cash inflow each year</h3>
+        <table class="ledger" id="cfTable">
+          <thead><tr><th>Year</th><th class="n">Cash inflow ₹</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <aside class="results" id="cbOut" aria-live="polite"></aside>
+    </div>
+    <div class="block" id="cbTableWrap" style="margin-top:26px"></div>
+    <details class="formulas">
+      <summary>Formulas used</summary>
+      <div class="fgrid">
+        <div>Payback period<code>Years until total cash inflow = investment</code></div>
+        <div>Accounting rate of return (ARR)<code>Average yearly profit ÷ average investment × 100</code></div>
+        <div>Yearly profit<code>Cash inflow − depreciation, where depreciation = (investment − scrap) ÷ years</code></div>
+        <div>Average investment<code>(Investment + scrap) ÷ 2</code></div>
+        <div>Scrap value<code>Added to the last year’s cash inflow</code></div>
+        <div>Present value (PV) of a cash inflow<code>Cash inflow ÷ (1 + r)<sup>year</sup></code></div>
+        <div>Discounted payback period<code>Years until total PV of inflows = investment</code></div>
+        <div>Net present value (NPV)<code>Total PV of inflows − investment</code></div>
+        <div>Internal rate of return (IRR)<code>The rate at which NPV = 0</code></div>
+        <div>Profitability index (PI)<code>Total PV of inflows ÷ investment</code></div>
+        <div>Decision<code>Accept if NPV &gt; 0, IRR &gt; discount rate, PI &gt; 1</code></div>
+      </div>
+    </details>
+  </section>
+
+  <!-- ================= TAB 3 ================= -->
+  <section class="panel" id="panel-working-capital" role="tabpanel" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>Working capital</h2>
+        <p class="lede">Working capital is the money stuck in day-to-day business: stock and money customers still owe, minus what we still owe suppliers. Enter the figures to see how long money stays stuck and how much is needed.</p>
+      </div>
+      <div class="tools">
+        <button class="btn" data-sample="wc">Load sample data</button>
+        <button class="btn quiet" data-clear="wc">Clear all</button>
+      </div>
+    </div>
+    <div class="grid">
+      <div>
+        <h3>Yearly figures</h3>
+        <div class="fields block">
+          <label class="field"><span class="lbl">Production cost for the year <em>₹</em></span>
+            <input type="text" inputmode="decimal" class="num wc" id="wcCost" data-min="0.01" data-req="1"><span class="err"></span></label>
+          <label class="field"><span class="lbl">Credit sales for the year <em>₹</em></span>
+            <input type="text" inputmode="decimal" class="num wc" id="wcSales" data-min="0.01" data-req="1"><span class="err"></span></label>
+          <label class="field"><span class="lbl">Credit purchases for the year <em>₹</em></span>
+            <input type="text" inputmode="decimal" class="num wc" id="wcPurch" data-min="0.01" data-req="1"><span class="err"></span></label>
+        </div>
+        <h3>What the business holds now</h3>
+        <div class="fields block">
+          <label class="field"><span class="lbl">Raw material <em>₹</em></span>
+            <input type="text" inputmode="decimal" class="num wc" id="wcRM" data-min="0" data-req="1"><span class="err"></span></label>
+          <label class="field"><span class="lbl">Work-in-progress <em>₹</em></span>
+            <input type="text" inputmode="decimal" class="num wc" id="wcWIP" data-min="0" data-req="1"><span class="err"></span></label>
+          <label class="field"><span class="lbl">Finished goods <em>₹</em></span>
+            <input type="text" inputmode="decimal" class="num wc" id="wcFG" data-min="0" data-req="1"><span class="err"></span></label>
+          <label class="field"><span class="lbl">Debtors <em>₹ customers still owe us</em></span>
+            <input type="text" inputmode="decimal" class="num wc" id="wcDebtors" data-min="0" data-req="1"><span class="err"></span></label>
+          <label class="field"><span class="lbl">Creditors <em>₹ we still owe suppliers</em></span>
+            <input type="text" inputmode="decimal" class="num wc" id="wcCreditors" data-min="0" data-req="1"><span class="err"></span></label>
+        </div>
+      </div>
+      <aside class="results" id="wcOut" aria-live="polite"></aside>
+    </div>
+    <div id="wcSuggest" class="block" style="margin-top:26px"></div>
+    <details class="formulas">
+      <summary>Formulas used</summary>
+      <div class="fgrid">
+        <div>Inventory holding period<code>(Raw material + WIP + finished goods) ÷ production cost × 365</code></div>
+        <div>Debtors collection period<code>Debtors ÷ credit sales × 365</code></div>
+        <div>Creditors payment period<code>Creditors ÷ credit purchases × 365</code></div>
+        <div>Working capital cycle<code>Inventory period + debtors period − creditors period</code></div>
+        <div>Working capital required<code>Raw material + WIP + finished goods + debtors − creditors</code></div>
+      </div>
+    </details>
+  </section>
+
+  <!-- ================= TAB 4 ================= -->
+  <section class="panel" id="panel-report" role="tabpanel" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>Business report</h2>
+        <p class="lede">Pick the alternative your team chose. Fill in the details on the left; the report on the right also pulls in the results from tabs 1, 2 and 3.</p>
+      </div>
+      <div class="tools">
+        <button class="btn" data-sample="rep">Load sample data</button>
+        <button class="btn quiet" data-clear="rep">Clear all</button>
+      </div>
+    </div>
+    <div class="alt-switch" role="group" aria-label="Alternative">
+      <button type="button" data-alt="1">Alternative 1: My Startup, My Numbers</button>
+      <button type="button" data-alt="2">Alternative 2: Indian family / SME business</button>
+    </div>
+    <div class="grid">
+      <div id="repInputs">
+        <div class="fields block">
+          <label class="field"><span class="lbl">Business name</span><input type="text" class="rp" id="rpName"></label>
+          <label class="field"><span class="lbl">What it does</span><input type="text" class="rp" id="rpWhat"></label>
+        </div>
+
+        <!-- Alternative 1 -->
+        <div data-show="1">
+          <h3>Projected revenue</h3>
+          <div class="fields block" id="revFields"></div>
+          <h3>Investment required and financing plan</h3>
+          <div class="fields block">
+            <label class="field"><span class="lbl">Total investment required <em>₹</em></span>
+              <input type="text" inputmode="decimal" class="num rp" id="rpInvest" data-min="0"><span class="err"></span>
+              <button class="btn quiet small" type="button" id="pullInv">Use investment from tab 2</button></label>
+            <label class="field"><span class="lbl">Raised from equity <em>₹</em></span>
+              <input type="text" inputmode="decimal" class="num rp" id="rpEq" data-min="0"><span class="err"></span></label>
+            <label class="field"><span class="lbl">Raised from debt <em>₹</em></span>
+              <input type="text" inputmode="decimal" class="num rp" id="rpDebt" data-min="0"><span class="err"></span></label>
+          </div>
+        </div>
+
+        <!-- Alternative 2 -->
+        <div data-show="2">
+          <h3>Capital raised at different stages</h3>
+          <table class="ledger" id="stageTable">
+            <thead><tr><th>Stage</th><th>Source of finance</th><th class="n">Amount ₹</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <h3 style="margin-top:22px">Major capital expenditure decision</h3>
+          <label class="field block"><span class="lbl">What was bought and why <em>payback and NPV come from tab 2</em></span>
+            <textarea class="rp" id="rpCapex" rows="3"></textarea></label>
+        </div>
+
+        <h3>Ways to improve sustainability and responsible business practices</h3>
+        <p class="hint" style="margin:-4px 0 8px">Tick the ideas that fit the business, and add your own below.</p>
+        <div class="checks block" id="checks"></div>
+        <label class="field block"><span class="lbl">Your own points <em>one per line</em></span>
+          <textarea class="rp" id="rpOwn" rows="3"></textarea></label>
+      </div>
+      <aside class="results" id="repOut" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  </main>
+  <p class="foot">Finova, built for FEDP Assignment 2. All calculations run in your browser.</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function parseNum(v){ if(v==null) return NaN; v=String(v).replace(/[,₹%\s]/g,''); if(v==='') return NaN; if(!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(v)) return NaN; return Number(v); }
+const inrFmt = new Intl.NumberFormat('en-IN',{maximumFractionDigits:2});
+const r2 = x => Math.round(x*100)/100;
+function money(x){ if(!isFinite(x)) return '—'; const s='₹'+inrFmt.format(Math.abs(r2(x))); return x<0?'−'+s:s; }
+const pct = (x,d=2) => isFinite(x) ? (x*100).toFixed(d)+'%' : '—';
+const fx = (x,d=2) => isFinite(x) ? Number(x).toFixed(d) : '—';
+const num = x => isFinite(x) ? inrFmt.format(r2(x)) : '—';
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem('finova2:'+k); return v?JSON.parse(v):d; }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem('finova2:'+k, JSON.stringify(v)); }catch(e){} }
+};
+const R = {};
+
+/* input checking: shows a message under the box */
+document.addEventListener('input', e => { if(e.target.tagName==='INPUT') e.target.dataset.touched='1'; }, true);
+function untouch(sel){ $$(sel+' input').forEach(i => delete i.dataset.touched); }
+function check(input){
+  const field = input.closest('.field'); const err = field && field.querySelector('.err');
+  const raw = input.value.trim(); const v = parseNum(raw); let msg='';
+  if(raw===''){ if(input.dataset.req && input.dataset.touched) msg='This box is needed.'; }
+  else if(isNaN(v)) msg='Enter a number, like 12.5 or 1,50,000.';
+  else {
+    const mn = input.dataset.min!==undefined?Number(input.dataset.min):-Infinity, mx = input.dataset.max!==undefined?Number(input.dataset.max):Infinity;
+    if(input.dataset.int && !Number.isInteger(v)) msg='Enter a whole number.';
+    else if(v<mn) msg = mn===0 ? 'Cannot be negative.' : (mn<1 ? 'Must be more than zero.' : 'Must be at least '+mn+'.');
+    else if(v>mx) msg='Must be '+mx+' or less.';
+  }
+  if(err) err.textContent=msg; if(field) field.classList.toggle('bad', !!msg);
+  return msg ? NaN : v;
+}
+function fixKV(){ $$('.kv').forEach(kv => { let i=0; Array.from(kv.children).forEach(c => { if(c.classList.contains('why')) return; c.classList.toggle('v', i%2===1); i++; }); }); }
+function issuesHTML(list){ return list.length ? `<div class="issues"><b>Please check</b><ul>${list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>` : ''; }
+
+/* tabs */
+const TABS=['cost-of-capital','capital-budgeting','working-capital','report'];
+function showTab(id){
+  if(!TABS.includes(id)) id=TABS[0];
+  $$('.tab').forEach(b => { const on=b.dataset.tab===id; b.setAttribute('aria-selected',on); b.tabIndex=on?0:-1; });
+  $$('.panel').forEach(p => p.hidden = p.id!=='panel-'+id);
+  if(id==='report') renderReport();
+}
+$$('.tab').forEach(b => b.addEventListener('click', () => { if(location.hash.slice(1)===b.dataset.tab) showTab(b.dataset.tab); else location.hash=b.dataset.tab; }));
+$('.tabs').addEventListener('keydown', e => {
+  if(e.key!=='ArrowRight' && e.key!=='ArrowLeft') return;
+  const t=$$('.tab'), i=t.indexOf(document.activeElement); if(i<0) return;
+  const n=t[(i+(e.key==='ArrowRight'?1:-1)+t.length)%t.length]; n.focus(); n.click();
+});
+window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+
+/* =============== TAB 1: COST OF CAPITAL =============== */
+const SRC = {
+  eq:{name:'Equity shares', cls:'equity'},
+  deb:{name:'Debentures / bonds', cls:'debt'},
+  re:{name:'Retained earnings', cls:'equity'},
+  pref:{name:'Preference shares', cls:'preference'},
+  loan:{name:'Bank loan', cls:'debt'}
+};
+const CLS_NAME={equity:'Equity', preference:'Preference', debt:'Debt'};
+const CLS_WHY={
+  equity:'It is the owners’ money, with no fixed return.',
+  preference:'It gets a fixed dividend, paid before equity shareholders.',
+  debt:'It is borrowed money with fixed interest that must be repaid.'
+};
+let coc = store.get('coc', {rows:[]});
+function renderSources(){
+  const box=$('#sources');
+  if(!coc.rows.length){ box.innerHTML='<p class="empty">No sources yet. Click “Add a source of capital” to start.</p>'; computeCoC(); return; }
+  box.innerHTML = coc.rows.map((r,i)=>`<fieldset class="src" data-i="${i}" style="margin:0 0 12px">
+    <div class="src-row">
+      <label class="field stype"><span class="lbl">Source</span><select class="s-type"><option value="">Choose…</option>${Object.keys(SRC).map(k=>`<option value="${k}" ${k===r.type?'selected':''}>${SRC[k].name}</option>`).join('')}</select></label>
+      <label class="field"><span class="lbl">Type</span><select class="s-cls"><option value="">Choose…</option>${['equity','preference','debt'].map(c=>`<option value="${c}" ${r.cls===c?'selected':''}>${CLS_NAME[c]}</option>`).join('')}</select></label>
+      <label class="field"><span class="lbl">Amount <em>₹</em></span><input type="text" inputmode="decimal" class="num" data-k="amount" data-min="0.01" data-req="1" value="${esc(r.amount||'')}"><span class="err"></span></label>
+      <label class="field"><span class="lbl">Cost <em>%</em></span><input type="text" inputmode="decimal" class="num" data-k="rate" data-min="0" data-max="100" data-req="1" value="${esc(r.rate||'')}"><span class="err"></span></label>
+      <button type="button" class="btn quiet remove" aria-label="Remove this source">Remove</button>
+    </div>
+    <p class="verdict"></p>
+  </fieldset>`).join('');
+  $$('#sources input').forEach(check);
+  computeCoC();
+}
+function computeCoC(){
+  const rows=[], issues=[]; let total=0;
+  coc.rows.forEach((r,i)=>{
+    const fs=$(`.src[data-i="${i}"]`); const def=SRC[r.type]; const ver=fs&&fs.querySelector('.verdict');
+    let st='';
+    if(!def){ ver.className='verdict todo'; ver.textContent='Choose the source.'; }
+    else if(!r.cls){ ver.className='verdict todo'; ver.textContent='Choose its type: equity, preference or debt.'; issues.push(`${def.name}: type not chosen.`); }
+    else if(r.cls!==def.cls){ ver.className='verdict wrong'; ver.textContent=`Wrong type. ${def.name} is ${def.cls}, not ${r.cls}. ${CLS_WHY[def.cls]}`; st='wrong'; issues.push(`${def.name} should be ${def.cls}, not ${r.cls}.`); }
+    else { ver.className='verdict ok'; ver.textContent=`Correct, it is ${def.cls}. ${CLS_WHY[def.cls]}`; st='ok'; }
+    if(fs){ fs.classList.toggle('ok',st==='ok'); fs.classList.toggle('wrong',st==='wrong'); }
+    const amt=parseNum(r.amount), k=parseNum(r.rate)/100;
+    if(def && amt>0 && isFinite(k) && k>=0){ total+=amt; rows.push({name:def.name, cls:def.cls, amt, k}); }
+  });
+  let wacc=NaN; const mix={equity:0,preference:0,debt:0};
+  if(total>0){ wacc=0; rows.forEach(r=>{ r.w=r.amt/total; wacc+=r.w*r.k; mix[r.cls]+=r.amt; }); }
+  R.wacc=wacc; R.rows=rows; R.total=total; R.mix=mix;
+  const out=$('#cocOut');
+  if(!rows.length){ out.innerHTML=`<div class="result-card"><h3>WACC</h3><p class="empty">The WACC appears here once a source has its amount and cost filled in.</p>${issuesHTML(issues)}</div>`; return; }
+  out.innerHTML=`<div class="result-card">
+    <div class="total"><span class="label">Weighted average cost of capital (WACC)</span><span class="figure"><span class="mark">${pct(wacc)}</span></span></div>
+    <p class="hint">The average cost of all the money raised. A new project must earn more than this.</p>
+    <button class="btn small" id="useWacc" type="button">Use this as the discount rate in tab 2</button>
+    <div class="table-scroll"><table class="ledger">
+      <thead><tr><th>Source</th><th>Type</th><th class="n">Amount</th><th class="n">Weight</th><th class="n">Cost</th><th class="n">Weight × cost</th></tr></thead>
+      <tbody>${rows.map(r=>`<tr><td>${r.name}</td><td>${CLS_NAME[r.cls]}</td><td class="n">${money(r.amt)}</td><td class="n">${fx(r.w,4)}</td><td class="n">${pct(r.k)}</td><td class="n">${pct(r.w*r.k)}</td></tr>`).join('')}
+      <tr class="sum"><td colspan="2">Total</td><td class="n">${money(total)}</td><td class="n">1.0000</td><td></td><td class="n">${pct(wacc)}</td></tr></tbody>
+    </table></div>
+    <p class="work">WACC = ${rows.map(r=>`${fx(r.w,2)} × ${pct(r.k)}`).join(' + ')} = <b>${pct(wacc)}</b></p>
+    ${issuesHTML(issues)}
+  </div>`;
+  $('#useWacc').onclick=()=>{ $('#cbRate').value=(wacc*100).toFixed(2); saveCB(); computeCB(); location.hash='capital-budgeting'; };
+}
+const saveCoC=()=>store.set('coc',coc);
+$('#addSource').addEventListener('click',()=>{ coc.rows.push({type:'',cls:'',amount:'',rate:''}); saveCoC(); renderSources(); const l=$$('.s-type').pop(); if(l) l.focus(); });
+$('#sources').addEventListener('input',e=>{ const fs=e.target.closest('.src'); if(!fs||!e.target.dataset.k) return; coc.rows[+fs.dataset.i][e.target.dataset.k]=e.target.value; check(e.target); saveCoC(); computeCoC(); });
+$('#sources').addEventListener('change',e=>{ const fs=e.target.closest('.src'); if(!fs) return; const r=coc.rows[+fs.dataset.i];
+  if(e.target.classList.contains('s-type')) r.type=e.target.value; else if(e.target.classList.contains('s-cls')) r.cls=e.target.value; else return; saveCoC(); computeCoC(); });
+$('#sources').addEventListener('click',e=>{ if(!e.target.classList.contains('remove')) return; coc.rows.splice(+e.target.closest('.src').dataset.i,1); saveCoC(); renderSources(); });
+
+/* =============== TAB 2: CAPITAL BUDGETING =============== */
+let cb = store.get('cb',{name:'',inv:'',years:'5',rate:'',cf:[]});
+const cbIds={name:'cbName',inv:'cbInv',years:'cbYears',rate:'cbRate',scrap:'cbScrap'};
+function loadCB(){ Object.entries(cbIds).forEach(([k,id])=>$('#'+id).value=cb[k]||''); buildCF(); }
+function buildCF(){
+  let n=parseNum(cb.years); n=(Number.isInteger(n)&&n>=1&&n<=30)?n:0;
+  $('#cfTable tbody').innerHTML = Array.from({length:n},(_,i)=>`<tr><td>Year ${i+1}</td><td><label class="field"><input type="text" inputmode="decimal" class="num cf" data-y="${i}" data-req="1" value="${esc(cb.cf[i]||'')}" aria-label="Cash inflow year ${i+1}"><span class="err"></span></label></td></tr>`).join('');
+}
+function saveCB(){ Object.entries(cbIds).forEach(([k,id])=>cb[k]=$('#'+id).value); store.set('cb',cb); }
+function npvAt(r,I,cf){ let s=-I; cf.forEach((c,t)=>s+=c/Math.pow(1+r,t+1)); return s; }
+function solveIRR(I,cf){
+  let lo=-0.9999, hi=1, flo=npvAt(lo,I,cf), fhi=npvAt(hi,I,cf), g=0;
+  while(flo*fhi>0 && g++<40){ hi*=2; fhi=npvAt(hi,I,cf); }
+  if(flo*fhi>0) return NaN;
+  for(let i=0;i<300;i++){ const m=(lo+hi)/2, fm=npvAt(m,I,cf); if(flo*fm<=0){hi=m;} else {lo=m;flo=fm;} if(hi-lo<1e-10) break; }
+  return (lo+hi)/2;
+}
+function payback(I,flows){ let cum=0; for(let t=0;t<flows.length;t++){ const prev=cum; cum+=flows[t]; if(cum>=I-1e-9) return {pb:t+(flows[t]>0?(I-prev)/flows[t]:0), year:t+1, prev, cf:flows[t]}; } return {pb:NaN}; }
+function computeCB(){
+  const I=check($('#cbInv')), n=check($('#cbYears')), rp=check($('#cbRate'));
+  const S=$('#cbScrap').value.trim()?check($('#cbScrap')):0;
+  const ins=$$('#cfTable .cf'); const cfOp=ins.map(check);
+  const out=$('#cbOut'), tw=$('#cbTableWrap');
+  const filled=cfOp.filter(isFinite).length;
+  if(!isFinite(S)){ out.innerHTML=`<div class="result-card"><p class="empty">Fix the scrap value box.</p></div>`; tw.innerHTML=''; R.cb=null; return; }
+  if(!(I>0)||!isFinite(n)||!isFinite(rp)||!ins.length||filled<ins.length){
+    out.innerHTML=`<div class="result-card"><h3>Results</h3><p class="empty">Fill in the investment, number of years, discount rate and the cash inflow for every year.</p></div>`;
+    tw.innerHTML=''; R.cb=null; return;
+  }
+  const k=rp/100;
+  const cf=cfOp.slice(); if(cf.length) cf[cf.length-1]+=S;
+  const pvf=cf.map((_,t)=>1/Math.pow(1+k,t+1)), pv=cf.map((c,t)=>c*pvf[t]);
+  const sumPV=pv.reduce((a,b)=>a+b,0), NPV=sumPV-I, PI=sumPV/I, irr=solveIRR(I,cf);
+  const pb=payback(I,cf), dpb=payback(I,pv);
+  const dep=(I-S)/cf.length, avgCF=cfOp.reduce((a,b)=>a+b,0)/cf.length, avgProfit=avgCF-dep, avgInv=(I+S)/2, ARR=avgProfit/avgInv;
+
+  let cls,head,body;
+  if(NPV>0.005){ cls='accept'; head='Accept the project'; body=`NPV is positive, IRR is more than the ${pct(k)} discount rate and PI is more than 1.`; }
+  else if(NPV>-0.005){ cls='hold'; head='No gain, no loss'; body='NPV is zero: the project earns exactly the discount rate.'; }
+  else { cls='reject'; head='Reject the project'; body=`NPV is negative, so the project earns less than the ${pct(k)} discount rate.`; }
+  R.cb={I,NPV,irr,PI,pb:pb.pb,dpb:dpb.pb,ARR,verdict:head,k,name:$('#cbName').value};
+
+  const rules=[
+    {ok:NPV>0?'y':'n', t:`NPV ${money(NPV)}`, w:NPV>0?'More than 0, accept.':'Less than 0, reject.'},
+    {ok:isFinite(irr)&&irr>k?'y':'n', t:`IRR ${isFinite(irr)?pct(irr):'not found'}`, w:isFinite(irr)?(irr>k?`More than the ${pct(k)} discount rate, accept.`:`Less than the ${pct(k)} discount rate, reject.`):'No rate makes NPV zero for these figures.'},
+    {ok:PI>1?'y':'n', t:`PI ${fx(PI,2)}`, w:PI>1?'More than 1, accept.':'Less than 1, reject.'},
+    {ok:isFinite(pb.pb)?'y':'n', t:`Payback ${isFinite(pb.pb)?fx(pb.pb)+' years':'not reached'}`, w:isFinite(pb.pb)?'Money comes back within the project life.':'Money does not come back within the project life.'},
+    {ok:isFinite(dpb.pb)?'y':'n', t:`Discounted payback ${isFinite(dpb.pb)?fx(dpb.pb)+' years':'not reached'}`, w:isFinite(dpb.pb)?'Recovered even after discounting.':'Not recovered after discounting.'},
+    {ok:ARR>=k?'y':'n', t:`ARR ${pct(ARR)}`, w:ARR>=k?`More than the ${pct(k)} discount rate.`:`Less than the ${pct(k)} discount rate.`}
+  ];
+  const pbWhy = r => isFinite(r.pb) ? `${r.year-1} years bring ${money(r.prev)}. Still needed ${money(I-r.prev)}, from year ${r.year}’s ${money(r.cf)}: ${r.year-1} + ${num(I-r.prev)} ÷ ${num(r.cf)} = ${fx(r.pb)} years` : 'Total is less than the investment.';
+  out.innerHTML=`<div class="decision ${cls}"><h3>${head}</h3><p>${body}</p></div>
+  <div class="result-card">
+    <div class="total"><span class="label">Net present value</span><span class="figure ${NPV<0?'neg':''}"><span class="mark">${money(NPV)}</span></span></div>
+    <div class="kv">
+      <div>Payback period</div><div>${isFinite(pb.pb)?fx(pb.pb)+' years':'Not recovered'}</div>
+      <div class="why">${pbWhy(pb)}</div>
+      <div>Accounting rate of return</div><div>${pct(ARR)}</div>
+      <div class="why">Depreciation = (${num(I)} − ${num(S)}) ÷ ${cf.length} = ${num(dep)}. Average profit = ${num(avgCF)} − ${num(dep)} = ${num(avgProfit)}. Average investment = (${num(I)} + ${num(S)}) ÷ 2 = ${num(avgInv)}. ARR = ${num(avgProfit)} ÷ ${num(avgInv)} × 100</div>
+      <div>Discounted payback period</div><div>${isFinite(dpb.pb)?fx(dpb.pb)+' years':'Not recovered'}</div>
+      <div class="why">Same as payback, using the present values in the table below</div>
+      <div>Net present value</div><div class="${NPV<0?'neg':'pos'}">${money(NPV)}</div>
+      <div class="why">Total PV ${money(sumPV)} − investment ${money(I)}</div>
+      <div>Internal rate of return</div><div>${isFinite(irr)?pct(irr):'Not found'}</div>
+      <div class="why">At ${isFinite(irr)?pct(irr):'this rate'} the NPV becomes zero</div>
+      <div>Profitability index</div><div>${fx(PI,2)}</div>
+      <div class="why">${money(sumPV)} ÷ ${money(I)}</div>
+    </div>
+    <h4>Decision rules</h4>
+    <ul class="rule-list">${rules.map(r=>`<li><span class="tick ${r.ok}" aria-hidden="true">${r.ok==='y'?'✓':'✗'}</span><span><b>${r.t}.</b> ${r.w}</span></li>`).join('')}</ul>
+  </div>`;
+  fixKV();
+  let cum=0,cumPV=0;
+  tw.innerHTML=`<h3>Year-by-year working</h3><div class="table-scroll"><table class="ledger">
+    <thead><tr><th>Year</th><th class="n">Cash inflow</th><th class="n">Total so far</th><th class="n">PV factor at ${pct(k)}</th><th class="n">Present value</th><th class="n">Total PV so far</th></tr></thead>
+    <tbody>${cf.map((c,t)=>{cum+=c;cumPV+=pv[t];return `<tr><td>${t+1}</td><td class="n">${money(c)}</td><td class="n">${money(cum)}</td><td class="n">${fx(pvf[t],4)}</td><td class="n">${money(pv[t])}</td><td class="n">${money(cumPV)}</td></tr>`;}).join('')}
+    <tr class="sum"><td>Total</td><td class="n">${money(cum)}</td><td></td><td></td><td class="n">${money(sumPV)}</td><td></td></tr></tbody>
+  </table></div><p class="hint">${S?`Scrap value ${money(S)} is added to year ${cf.length}’s cash inflow. `:''}PV factor = 1 ÷ (1 + ${fx(k,4)})<sup>year</sup>. Investment ${money(I)}; payback happens when “total so far” reaches it.</p>`;
+}
+Object.values(cbIds).forEach(id=>$('#'+id).addEventListener('input',()=>{ saveCB(); if(id==='cbYears') buildCF(); computeCB(); }));
+$('#cfTable').addEventListener('input',e=>{ if(!e.target.classList.contains('cf')) return; cb.cf[+e.target.dataset.y]=e.target.value; store.set('cb',cb); computeCB(); });
+$('#pullWacc').addEventListener('click',()=>{ const e=$('#cbRate').closest('.field').querySelector('.err');
+  if(isFinite(R.wacc)){ $('#cbRate').value=(R.wacc*100).toFixed(2); saveCB(); computeCB(); } else e.textContent='No WACC yet. Fill in tab 1 first.'; });
+
+/* =============== TAB 3: WORKING CAPITAL =============== */
+const wcIds=['wcCost','wcSales','wcPurch','wcRM','wcWIP','wcFG','wcDebtors','wcCreditors'];
+let wc=store.get('wc',{});
+function loadWC(){ wcIds.forEach(id=>$('#'+id).value=wc[id]||''); }
+function computeWC(){
+  const g={}; wcIds.forEach(id=>g[id]=check($('#'+id)));
+  const out=$('#wcOut');
+  if(wcIds.some(id=>!isFinite(g[id]))){ out.innerHTML=`<div class="result-card"><h3>Working capital</h3><p class="empty">Fill in all eight boxes to see the results.</p></div>`; $('#wcSuggest').innerHTML=''; R.wc=null; return; }
+  const D=365, inv=g.wcRM+g.wcWIP+g.wcFG;
+  const ip=inv/g.wcCost*D, dp=g.wcDebtors/g.wcSales*D, cp=g.wcCreditors/g.wcPurch*D, cycle=ip+dp-cp;
+  const need=inv+g.wcDebtors-g.wcCreditors;
+  R.wc={ip,dp,cp,cycle,need,inv,g};
+  const scale=Math.max(ip+dp,cp,1), P=d=>(d/scale*100).toFixed(3)+'%';
+  const seg=(c,l,w,t)=>w>0?`<span class="seg ${c}" style="left:${P(l)};width:${P(w)}" title="${t}">${t}</span>`:'';
+  out.innerHTML=`<div class="result-card">
+    <div class="total"><span class="label">Working capital required</span><span class="figure ${need<0?'neg':''}"><span class="mark">${money(need)}</span></span></div>
+    <p class="work">Stock ${num(inv)} + debtors ${num(g.wcDebtors)} − creditors ${num(g.wcCreditors)} = <b>${money(need)}</b></p>
+    <h4>Working capital cycle, in days</h4>
+    <div class="cycle" role="img" aria-label="Stock ${fx(ip,0)} days, debtors ${fx(dp,0)} days, creditors ${fx(cp,0)} days, cycle ${fx(cycle,0)} days">
+      <div class="lab">Our money is stuck</div>
+      <div class="track">${seg('inv',0,ip,'Stock '+fx(ip,0))}${seg('dr',ip,dp,'Debtors '+fx(dp,0))}</div>
+      <div class="lab">Supplier gives us time</div>
+      <div class="track">${seg('cr',0,cp,'Creditors '+fx(cp,0))}${cycle>0?seg('gap',cp,cycle,'Our own money '+fx(cycle,0)):''}</div>
+      <div class="axis"><span>Day 0</span><span>Day ${fx(scale,0)}</span></div>
+    </div>
+    <div class="kv">
+      <div>Inventory holding period</div><div>${fx(ip,1)} days</div>
+      <div class="why">${num(inv)} ÷ ${num(g.wcCost)} × 365</div>
+      <div>Debtors collection period</div><div>${fx(dp,1)} days</div>
+      <div class="why">${num(g.wcDebtors)} ÷ ${num(g.wcSales)} × 365</div>
+      <div>Creditors payment period</div><div>${fx(cp,1)} days</div>
+      <div class="why">${num(g.wcCreditors)} ÷ ${num(g.wcPurch)} × 365</div>
+      <div><b>Working capital cycle</b></div><div>${fx(cycle,1)} days</div>
+      <div class="why">${fx(ip,1)} + ${fx(dp,1)} − ${fx(cp,1)}</div>
+    </div>
+  </div>`;
+  fixKV();
+  const s=[];
+  if(ip>45) s.push(['Keep less stock',`Stock stays ${fx(ip,0)} days. Buy raw material only when needed, produce faster, and sell old stock first.`]);
+  else s.push(['Stock level is fine',`Stock stays ${fx(ip,0)} days. Keep it at this level.`]);
+  if(dp>45) s.push(['Collect money from customers faster',`Customers take ${fx(dp,0)} days to pay. Give a small discount for early payment, send bills on time, and follow up with late payers.`]);
+  else s.push(['Customer payments are fine',`Customers pay in ${fx(dp,0)} days. Keep following up so it stays this way.`]);
+  if(cp<30) s.push(['Ask suppliers for more time',`We pay suppliers in ${fx(cp,0)} days. More credit time from suppliers means less of our own money is needed.`]);
+  else s.push(['Pay suppliers on the agreed date',`We pay in ${fx(cp,0)} days. Don’t delay too long, or suppliers may stop giving credit.`]);
+  s.push(['Arrange a short-term bank loan for the gap','If money is still short, use a short-term bank loan (cash credit or overdraft) only for this gap.']);
+  $('#wcSuggest').innerHTML=`<h3>How to reduce the working capital needed</h3><ul class="suggest">${s.map(([h,p])=>`<li><b>${h}</b><p>${p}</p></li>`).join('')}</ul>`;
+}
+wcIds.forEach(id=>$('#'+id).addEventListener('input',()=>{ wc[id]=$('#'+id).value; store.set('wc',wc); computeWC(); }));
+
+/* =============== TAB 4: BUSINESS REPORT =============== */
+const IDEAS=[
+  ['i1','Save electricity with LED lights and efficient machines'],
+  ['i2','Use solar power'],
+  ['i3','Reduce, reuse and recycle waste and packaging'],
+  ['i4','Pay workers fair wages, on time, and keep the workplace safe'],
+  ['i5','Pay suppliers on time'],
+  ['i6','Keep proper accounts and pay all taxes on time'],
+  ['i7','Keep business money and family money separate'],
+  ['i8','Do not borrow more than the business can repay']
+];
+const STAGES=['Starting the business','Growing','Expanding'];
+let rp=store.get('rep',{alt:'1',ideas:{},rev:[],stages:[{},{},{}]});
+const rpIds={name:'rpName',what:'rpWhat',invest:'rpInvest',eq:'rpEq',debt:'rpDebt',capex:'rpCapex',own:'rpOwn'};
+function loadRep(){
+  Object.entries(rpIds).forEach(([k,id])=>$('#'+id).value=rp[k]||'');
+  $('#revFields').innerHTML=[1,2,3,4,5].map(y=>`<label class="field"><span class="lbl">Year ${y} <em>₹</em></span><input type="text" inputmode="decimal" class="num" data-rev="${y-1}" data-min="0" value="${esc(rp.rev[y-1]||'')}"><span class="err"></span></label>`).join('');
+  $('#stageTable tbody').innerHTML=STAGES.map((st,i)=>`<tr><td>${st}</td><td><input type="text" data-st="${i}" data-f="src" value="${esc((rp.stages[i]||{}).src||'')}" aria-label="Source at ${st}"></td><td><input type="text" inputmode="decimal" class="num" data-st="${i}" data-f="amt" value="${esc((rp.stages[i]||{}).amt||'')}" aria-label="Amount at ${st}"></td></tr>`).join('');
+  $('#checks').innerHTML=IDEAS.map(([id,t])=>`<label><input type="checkbox" data-i="${id}" ${rp.ideas[id]?'checked':''}> <span>${t}</span></label>`).join('');
+  setAlt(rp.alt);
+}
+function setAlt(a){ rp.alt=a; $$('[data-alt]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.alt===a)); $$('[data-show]').forEach(d=>d.hidden=d.dataset.show!==a); store.set('rep',rp); renderReport(); }
+function renderReport(){
+  const out=$('#repOut'); if(!out) return;
+  const name=esc(rp.name||'Our business'), what=rp.what?`<p>${esc(rp.what)}</p>`:'';
+  const wacc=isFinite(R.wacc)?pct(R.wacc):'Fill in tab 1';
+  const cb=R.cb, wcR=R.wc;
+  const npvLine = cb ? `${cb.name?esc(cb.name)+': ':''}NPV ${money(cb.NPV)}, IRR ${pct(cb.irr)}, payback ${isFinite(cb.pb)?fx(cb.pb)+' years':'not reached'}. Decision: ${cb.verdict}.` : 'Fill in tab 2.';
+  const wcLine = wcR ? `Working capital needed ${money(wcR.need)}. Stock ${fx(wcR.ip,0)} days + debtors ${fx(wcR.dp,0)} days − creditors ${fx(wcR.cp,0)} days = cycle of ${fx(wcR.cycle,0)} days.` : 'Fill in tab 3.';
+  const ideas=IDEAS.filter(([id])=>rp.ideas[id]).map(([,t])=>t).concat((rp.own||'').split('\n').map(x=>x.trim()).filter(Boolean));
+  const susHTML = ideas.length?`<ul>${ideas.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'<p class="hint">Tick ideas or add your own on the left.</p>';
+  let body='';
+  if(rp.alt==='1'){
+    const rev=rp.rev.map(parseNum);
+    const revRows=rev.map((v,i)=>isFinite(v)?`<tr><td>Year ${i+1}</td><td class="n">${money(v)}</td></tr>`:'').join('');
+    const E=parseNum(rp.eq), Dt=parseNum(rp.debt), T=(isFinite(E)?E:0)+(isFinite(Dt)?Dt:0), inv=parseNum(rp.invest);
+    body=`
+      <h4>Projected revenue</h4>${revRows?`<table class="ledger"><tbody>${revRows}</tbody></table>`:'<p class="hint">Enter yearly revenue on the left.</p>'}
+      <h4>Investment required</h4><p>${isFinite(inv)?money(inv):'—'}</p>
+      <h4>Financing plan (equity + debt mix)</h4>
+      ${T>0?`<p>Equity ${money(E||0)} (${pct((E||0)/T,1)}) + debt ${money(Dt||0)} (${pct((Dt||0)/T,1)}) = ${money(T)}</p>${isFinite(inv)&&Math.abs(T-inv)>0.5?`<p class="neg">Equity + debt (${money(T)}) does not match the investment required (${money(inv)}).</p>`:''}`:'<p class="hint">Enter equity and debt on the left.</p>'}
+      <h4>WACC</h4><p>${wacc}</p>
+      <h4>NPV</h4><p>${npvLine}</p>
+      <h4>Working capital estimation</h4><p>${wcLine}</p>`;
+  } else {
+    const srcs=R.rows&&R.rows.length?`<ul>${R.rows.map(r=>`<li>${r.name} (${r.cls}): ${money(r.amt)} at ${pct(r.k)}</li>`).join('')}</ul>`:'<p class="hint">Add sources in tab 1.</p>';
+    const st=rp.stages.map((s,i)=>s&&(s.src||s.amt)?`<tr><td>${STAGES[i]}</td><td>${esc(s.src||'')}</td><td class="n">${isFinite(parseNum(s.amt))?money(parseNum(s.amt)):''}</td></tr>`:'').join('');
+    body=`
+      <h4>Sources of finance used</h4>${srcs}
+      <h4>Capital raised at different stages</h4>${st?`<table class="ledger"><tbody>${st}</tbody></table>`:'<p class="hint">Fill in the stages on the left.</p>'}
+      <h4>Major capital expenditure decision</h4>${rp.capex?`<p>${esc(rp.capex)}</p>`:''}<p>${npvLine}</p>
+      <h4>Working capital cycle</h4><p>${wcLine}</p>
+      <h4>Estimated cost of capital</h4><p>WACC ${wacc}</p>`;
+  }
+  out.innerHTML=`<div class="result-card report"><h3>${name}</h3>${what}${body}<h4>Ways to improve sustainability and responsible business practices</h4>${susHTML}</div>`;
+}
+$('.alt-switch').addEventListener('click',e=>{ const b=e.target.closest('[data-alt]'); if(b) setAlt(b.dataset.alt); });
+Object.entries(rpIds).forEach(([k,id])=>$('#'+id).addEventListener('input',()=>{ rp[k]=$('#'+id).value; const el=$('#'+id); if(el.classList.contains('num')) check(el); store.set('rep',rp); renderReport(); }));
+$('#revFields').addEventListener('input',e=>{ const i=e.target.dataset.rev; if(i===undefined) return; rp.rev[+i]=e.target.value; check(e.target); store.set('rep',rp); renderReport(); });
+$('#stageTable').addEventListener('input',e=>{ const i=e.target.dataset.st; if(i===undefined) return; rp.stages[+i]=rp.stages[+i]||{}; rp.stages[+i][e.target.dataset.f]=e.target.value; store.set('rep',rp); renderReport(); });
+$('#checks').addEventListener('change',e=>{ const id=e.target.dataset.i; if(!id) return; rp.ideas[id]=e.target.checked; store.set('rep',rp); renderReport(); });
+$('#pullInv').addEventListener('click',()=>{ const e=$('#rpInvest').closest('.field').querySelector('.err'); if(R.cb){ $('#rpInvest').value=String(R.cb.I); rp.invest=String(R.cb.I); store.set('rep',rp); renderReport(); e.textContent=''; } else e.textContent='Fill in tab 2 first.'; });
+
+/* =============== SAMPLE DATA AND CLEAR =============== */
+const SAMPLE={
+  coc(){ coc={rows:[
+    {type:'eq',cls:'equity',amount:'50,00,000',rate:'14'},
+    {type:'re',cls:'equity',amount:'10,00,000',rate:'12'},
+    {type:'pref',cls:'preference',amount:'10,00,000',rate:'11'},
+    {type:'deb',cls:'debt',amount:'20,00,000',rate:'8'},
+    {type:'loan',cls:'debt',amount:'10,00,000',rate:'9'}]}; saveCoC(); renderSources(); },
+  cb(){ cb={name:'New machine',inv:'10,00,000',years:'5',scrap:'50,000',rate:isFinite(R.wacc)?(R.wacc*100).toFixed(2):'12',cf:['2,50,000','3,00,000','3,50,000','3,00,000','2,00,000']}; store.set('cb',cb); loadCB(); computeCB(); },
+  wc(){ wc={wcCost:'86,00,000',wcSales:'96,00,000',wcPurch:'50,00,000',wcRM:'6,00,000',wcWIP:'3,00,000',wcFG:'7,00,000',wcDebtors:'18,00,000',wcCreditors:'6,50,000'}; store.set('wc',wc); loadWC(); computeWC(); },
+  rep(){ rp={alt:rp.alt||'1', name:'Kulkarni Foods', what:'Makes and sells packaged snacks to shops in Maharashtra.',
+    rev:['50,00,000','60,00,000','72,00,000','85,00,000','1,00,00,000'], invest:'10,00,000', eq:'6,00,000', debt:'4,00,000',
+    capex:'Bought a new frying machine to double production.',
+    stages:[{src:'Owners’ savings',amt:'8,00,000'},{src:'Bank loan',amt:'15,00,000'},{src:'Retained earnings',amt:'18,00,000'}],
+    ideas:{i1:true,i3:true,i4:true,i6:true}, own:''}; store.set('rep',rp); loadRep(); }
+};
+const CLEAR={
+  coc(){ coc={rows:[]}; saveCoC(); renderSources(); },
+  cb(){ cb={name:'',inv:'',years:'5',rate:'',scrap:'',cf:[]}; store.set('cb',cb); untouch('#panel-capital-budgeting'); loadCB(); computeCB(); },
+  wc(){ wc={}; store.set('wc',wc); untouch('#panel-working-capital'); loadWC(); computeWC(); },
+  rep(){ rp={alt:rp.alt,ideas:{},rev:[],stages:[{},{},{}]}; store.set('rep',rp); untouch('#panel-report'); loadRep(); }
+};
+document.addEventListener('click',e=>{
+  const s=e.target.closest('[data-sample]'), c=e.target.closest('[data-clear]');
+  if(s) SAMPLE[s.dataset.sample]();
+  if(c){ if(c.dataset.armed){ CLEAR[c.dataset.clear](); delete c.dataset.armed; c.textContent='Clear all'; }
+    else { c.dataset.armed='1'; c.textContent='Click again to clear'; setTimeout(()=>{ if(c.dataset.armed){ delete c.dataset.armed; c.textContent='Clear all'; } },3000); } }
+});
+
+renderSources(); loadCB(); computeCB(); loadWC(); computeWC(); loadRep();
+showTab(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>
